@@ -1,4 +1,4 @@
-package pack.devtask.model.dto;
+package pack.FaceAccess.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -9,7 +9,6 @@ public class FaceVerificationResponse {
     private double confidence;
     private String username;
 
-    // Constructeurs
     public FaceVerificationResponse() {}
 
     public FaceVerificationResponse(boolean verified, String message) {

@@ -18,7 +18,7 @@ public class FaceIdService {
     private final UserRepository userRepository;
     private final FaceRecognitionService faceRecognitionService;
 
-    private static final double VERIFICATION_THRESHOLD = 80.0;
+    private static final double VERIFICATION_THRESHOLD = 90.0;
 
     public FaceIdService(UserRepository userRepository, FaceRecognitionService faceRecognitionService) {
         this.userRepository = userRepository;
@@ -30,7 +30,6 @@ public class FaceIdService {
         FaceVerificationResponse response = new FaceVerificationResponse();
 
         try {
-            // Validation des données d'entrée
             if (request.getUsername() == null || request.getUsername().isEmpty()) {
                 response.setVerified(false);
                 response.setMessage("Nom d'utilisateur requis");
@@ -67,12 +66,8 @@ public class FaceIdService {
                 return response;
             }
 
-            System.out.println("=== DEBUG VERIFICATION ===");
-            System.out.println("Username: " + request.getUsername());
-            System.out.println("Image Base64 length: " + request.getFaceImageBase64().length());
-            System.out.println("Stored face data length: " + user.getFaceData().length);
 
-            // Extraire les caractéristiques de l'image capturée
+
             byte[] capturedFeatures = faceRecognitionService.extractFaceFeatures(request.getFaceImageBase64());
 
             if (capturedFeatures == null || capturedFeatures.length == 0) {
@@ -124,18 +119,7 @@ public class FaceIdService {
                 throw new RuntimeException("Utilisateur déjà enregistré");
             }
 
-            System.out.println("=== DEBUG REGISTRATION ===");
-            System.out.println("Username: " + request.getUsername());
-            System.out.println("Email: " + request.getEmail());
-            System.out.println("Image Base64 length: " + request.getFaceImageBase64().length());
-            System.out.println("First 50 chars: " + request.getFaceImageBase64().substring(0, Math.min(50, request.getFaceImageBase64().length())));
 
-            // COMMENTEZ TEMPORAIREMENT LA VALIDATION
-            // if (!faceRecognitionService.validateImageQuality(request.getFaceImageBase64())) {
-            //     throw new RuntimeException("Image de mauvaise qualité");
-            // }
-
-            // Extraire les caractéristiques faciales
             byte[] faceFeatures = faceRecognitionService.extractFaceFeatures(request.getFaceImageBase64());
 
             if (faceFeatures == null || faceFeatures.length == 0) {
@@ -144,7 +128,6 @@ public class FaceIdService {
 
             System.out.println("Face features extracted: " + faceFeatures.length + " bytes");
 
-            // Créer et sauvegarder l'utilisateur
             User user = new User();
             user.setUsername(request.getUsername());
             user.setEmail(request.getEmail());

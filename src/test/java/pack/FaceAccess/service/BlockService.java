@@ -1,15 +1,17 @@
-package pack.devtask.model.service;
+package pack.FaceAccess.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import pack.devtask.model.dto.BlockDTO;
-import pack.devtask.model.dto.StatsDTO;
-import pack.devtask.model.model.Block;
-import pack.devtask.model.repository.BlockRepository;
+import pack.FaceAccess.dto.BlockDTO;
+import pack.FaceAccess.dto.StatsDTO;
+import pack.FaceAccess.entity.Block;
+import pack.FaceAccess.repository.BlockRepository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+
 
 @Service
 @RequiredArgsConstructor
@@ -21,7 +23,6 @@ public class BlockService {
         this.blockRepository = blockRepository;
     }
 
-    // Récupérer les blocs d'un utilisateur
     public List<BlockDTO> getBlocksByUsername(String username) {
         return blockRepository.findByUsername(username)
                 .stream()
@@ -48,7 +49,16 @@ public class BlockService {
         Block saved = blockRepository.save(block);
         return convertToDTO(saved);
     }
+    public Block createBlock(Block block, String username) {
+        if (block.getType() == null) {
+            block.setType("TASK");
+        }
 
+        block.setUsername(username);
+        block.setCreatedAt(LocalDateTime.now());
+
+        return blockRepository.save(block);
+    }
     @Transactional
     public BlockDTO updateBlock(Long id, BlockDTO dto) {
         Block block = blockRepository.findById(id)
@@ -57,11 +67,11 @@ public class BlockService {
         block.setTitle(dto.getTitle());
         block.setDescription(dto.getDescription());
         block.setOrderIndex(dto.getOrderIndex());
-        // block.setUsername ne change pas lors de l'update
-
+        block.setUsername(dto.getUsername());
         Block updated = blockRepository.save(block);
         return convertToDTO(updated);
     }
+
 
     @Transactional
     public void deleteBlock(Long id) {
@@ -81,12 +91,16 @@ public class BlockService {
     }
 
     public StatsDTO getStats() {
-        // Implémentez votre logique de stats
         StatsDTO stats = new StatsDTO();
         stats.setTotalBlocks(blockRepository.count());
+
         return stats;
     }
 
+    public Block getChecked(String username) {
+        return blockRepository.findFirstByUsernameAndCheckedTrue(username)
+                .orElse(null);
+    }
     public StatsDTO getStatsByUsername(String username) {
         StatsDTO stats = new StatsDTO();
         stats.setTotalBlocks(blockRepository.countByUsername(username));
@@ -100,6 +114,20 @@ public class BlockService {
         dto.setDescription(block.getDescription());
         dto.setOrderIndex(block.getOrderIndex());
         dto.setUsername(block.getUsername());
+        dto.setContent(block.getContent());
+        dto.setId(block.getId());
+        dto.setType(block.getType());
+
+
+
+
+
+        dto.setCreatedAt(block.getCreatedAt());
+        dto.setPositionOrder(block.getPositionOrder());
+        dto.setPriority(block.getPriority());
+        dto.setChecked(block.getChecked());
+
+        dto.setTags(block.getTags());
         return dto;
     }
 

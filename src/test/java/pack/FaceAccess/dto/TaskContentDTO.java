@@ -1,4 +1,4 @@
-package pack.devtask.model.dto;
+package pack.FaceAccess.dto;
 
 import lombok.Data;
 import java.util.List;

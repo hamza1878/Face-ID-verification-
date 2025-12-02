@@ -21,18 +21,15 @@ public class JWTFilter extends OncePerRequestFilter {
 
         String path = request.getRequestURI();
 
-        // Laisser passer toutes les requêtes /api/faceid sans vérification JWT
         if (path.startsWith("/api/faceid/") || path.startsWith("/api/blocks/")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        // Pour les autres endpoints, vérifier le JWT (à implémenter plus tard)
         String authHeader = request.getHeader("Authorization");
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
-            // TODO: Valider le token JWT ici quand vous l'implémenterez
         }
 
         filterChain.doFilter(request, response);
